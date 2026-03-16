@@ -1,0 +1,328 @@
+CREATE DATABASE gestion_personnes;
+
+USE gestion_personnes;
+
+CREATE TABLE personne
+(
+id INT,
+nom VARCHAR(50) NOT NULL,
+postnom VARCHAR(50),
+prenom VARCHAR(50),
+sexe VARCHAR(1) DEFAULT 'M' NOT NULL,
+CONSTRAINT pk_personne PRIMARY KEY(id),
+CONSTRAINT uk_personne UNIQUE(nom,postnom,prenom)
+);
+
+CREATE TABLE telephone
+(
+id INT,
+id_proprietaire INT NOT NULL,
+initial VARCHAR(4) NOT NULL,
+numero VARCHAR(9) NOT NULL,
+CONSTRAINT pk_telephone PRIMARY KEY(id),
+CONSTRAINT fk_personne_telephone
+FOREIGN KEY(id_proprietaire) REFERENCES personne(id)
+);
+
+CREATE TABLE adresse
+(
+id INT,
+quartier VARCHAR(50),
+commune VARCHAR(50),
+ville VARCHAR(50),
+pays VARCHAR(50) NOT NULL,
+CONSTRAINT pk_adresse PRIMARY KEY(id)
+);
+
+CREATE TABLE domicile
+(
+id INT,
+id_personne INT NOT NULL,
+id_adresse INT NOT NULL,
+avenue VARCHAR(50),
+numero_avenue INT,
+CONSTRAINT pk_domicile PRIMARY KEY(id),
+
+CONSTRAINT fk_personne_domicile
+FOREIGN KEY(id_personne) REFERENCES personne(id),
+
+CONSTRAINT fk_adresse_domicile
+FOREIGN KEY(id_adresse) REFERENCES adresse(id)
+);
+
+
+//Creation des procedures 
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_insert_personne(
+IN p_id INT,
+IN p_nom VARCHAR(50),
+IN p_postnom VARCHAR(50),
+IN p_prenom VARCHAR(50),
+IN p_sexe VARCHAR(1)
+)
+BEGIN
+
+IF NOT EXISTS (SELECT * FROM personne WHERE id = p_id) THEN
+
+INSERT INTO personne(id,nom,postnom,prenom,sexe)
+VALUES(p_id,p_nom,p_postnom,p_prenom,p_sexe);
+
+ELSE
+
+UPDATE personne
+SET nom = p_nom,
+postnom = p_postnom,
+prenom = p_prenom,
+sexe = p_sexe
+WHERE id = p_id;
+
+END IF;
+
+END $$
+
+DELIMITER ;
+
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_insert_personne(
+IN p_id INT,
+IN p_nom VARCHAR(50),
+IN p_postnom VARCHAR(50),
+IN p_prenom VARCHAR(50),
+IN p_sexe VARCHAR(1)
+)
+BEGIN
+
+IF NOT EXISTS (SELECT * FROM personne WHERE id = p_id) THEN
+
+INSERT INTO personne(id,nom,postnom,prenom,sexe)
+VALUES(p_id,p_nom,p_postnom,p_prenom,p_sexe);
+
+ELSE
+
+UPDATE personne
+SET nom = p_nom,
+postnom = p_postnom,
+prenom = p_prenom,
+sexe = p_sexe
+WHERE id = p_id;
+
+END IF;
+
+END $$
+
+DELIMITER ;
+
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_delete_personne(IN p_id INT)
+BEGIN
+
+IF EXISTS(SELECT * FROM personne WHERE id = p_id) THEN
+
+DELETE FROM personne
+WHERE id = p_id;
+
+END IF;
+
+END $$
+
+DELIMITER ;
+
+
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_select_personnes()
+BEGIN
+
+SELECT id,nom,postnom,prenom,sexe
+FROM personne
+ORDER BY nom ASC;
+
+END $$
+
+DELIMITER ;
+
+
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_insert_telephone(
+IN p_id INT,
+IN p_id_proprietaire INT,
+IN p_initial VARCHAR(4),
+IN p_numero VARCHAR(9)
+)
+BEGIN
+
+IF NOT EXISTS (SELECT * FROM telephone WHERE id = p_id) THEN
+
+INSERT INTO telephone(id,id_proprietaire,initial,numero)
+VALUES(p_id,p_id_proprietaire,p_initial,p_numero);
+
+ELSE
+
+UPDATE telephone
+SET id_proprietaire = p_id_proprietaire,
+initial = p_initial,
+numero = p_numero
+WHERE id = p_id;
+
+END IF;
+
+END $$
+
+DELIMITER ;
+
+
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_insert_telephone(
+IN p_id INT,
+IN p_id_proprietaire INT,
+IN p_initial VARCHAR(4),
+IN p_numero VARCHAR(9)
+)
+BEGIN
+
+IF NOT EXISTS (SELECT * FROM telephone WHERE id = p_id) THEN
+
+INSERT INTO telephone(id,id_proprietaire,initial,numero)
+VALUES(p_id,p_id_proprietaire,p_initial,p_numero);
+
+ELSE
+
+UPDATE telephone
+SET id_proprietaire = p_id_proprietaire,
+initial = p_initial,
+numero = p_numero
+WHERE id = p_id;
+
+END IF;
+
+END $$
+
+DELIMITER ;
+
+
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_delete_telephone(IN p_id INT)
+BEGIN
+
+IF EXISTS(SELECT * FROM telephone WHERE id = p_id) THEN
+
+DELETE FROM telephone
+WHERE id = p_id;
+
+END IF;
+
+END $$
+
+DELIMITER ;
+
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_select_telephones_personne(IN p_id_personne INT)
+BEGIN
+
+SELECT id,id_proprietaire,initial,numero
+FROM telephone
+WHERE id_proprietaire = p_id_personne
+ORDER BY numero ASC;
+
+END $$
+
+DELIMITER ;
+
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_select_telephones_personne(IN p_id_personne INT)
+BEGIN
+
+SELECT id,id_proprietaire,initial,numero
+FROM telephone
+WHERE id_proprietaire = p_id_personne
+ORDER BY numero ASC;
+
+END $$
+
+DELIMITER ;
+
+
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_select_telephones_personne(IN p_id_personne INT)
+BEGIN
+
+SELECT id,id_proprietaire,initial,numero
+FROM telephone
+WHERE id_proprietaire = p_id_personne
+ORDER BY numero ASC;
+
+END $$
+
+DELIMITER ;
+
+
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_liste_personnes()
+BEGIN
+
+SELECT 
+personne.id,
+
+CONCAT(personne.nom,' ',
+IFNULL(personne.postnom,''),' ',
+IFNULL(personne.prenom,'')) AS nom,
+
+personne.sexe,
+
+telephone.id AS idtel,
+
+CONCAT(telephone.initial,telephone.numero) AS numero
+
+FROM personne
+
+LEFT JOIN telephone
+ON personne.id = telephone.id_proprietaire;
+
+END $$
+
+DELIMITER ;
+
+
+CALL sp_insert_personne(1,'Isamuna','Nkembo','Josue','M');
+
+CALL sp_insert_personne(2,'Mataba','Kyole','Stephanie','F');
+
+CALL sp_insert_personne(3,'Arakandi','Sefu','Eva','M');
+
+
+CALL sp_insert_telephone(1,1,'+250','785623146');
+
+
+CALL sp_select_personnes();
+
+CALL sp_select_telephones();
+
+CALL sp_liste_personnes();
+
+
+
+
+
+
+
